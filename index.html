@@ -50,7 +50,7 @@ header .menu:nth-child(3) .sous button{background:#1e9e57 !important;color:#fff 
 #pagePrecedente{color:#ff3b30 !important;border:1px solid #ff3b30 !important}
 #pageSuivante{color:#34c759 !important;border:1px solid #34c759 !important}
 #numPage{right:42px !important;bottom:16px !important}
-</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2e4f"><link rel="icon" type="image/png" href="icon-192.png"></head><body>
+</style><style>#pagePrecedente{display:none}html,body,#zone,canvas{-webkit-touch-callout:none !important;-webkit-user-select:none;user-select:none}canvas{touch-action:none !important}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2e4f"><link rel="icon" type="image/png" href="icon-192.png"></head><body>
 <header>
 <div class="menu"><button class="titreMenu">✎ Écriture ▾</button><div class="sous">
 <button class="couleur actif" data-c="#ffffff" style="background:#ffffff" aria-label="Blanc"></button>
@@ -379,6 +379,7 @@ document.getElementById('zone').addEventListener('pointerdown',function(e){
 },true);
 })();
 (function(){ /* menus : clic droit souris ou appui long, sans rond bleu */
+var dernierAppuiLong=0,debutToucher=0;
 function basculerMenus(){
  var h=document.querySelector('header');
  if(h.classList.contains('ouvert')){if(window.fermerToutMenus)fermerToutMenus();}
@@ -386,6 +387,9 @@ function basculerMenus(){
 }
 document.addEventListener('contextmenu',function(e){
  e.preventDefault();
+ /* sur tablette, l'appui long envoie aussi contextmenu : ne pas basculer deux fois */
+ if(Date.now()-dernierAppuiLong<1500)return;
+ if(debutToucher&&Date.now()-debutToucher>250)return;
  basculerMenus();
 });
 var minuteur=null,debutX=0,debutY=0;
@@ -393,7 +397,7 @@ var zone=document.getElementById('zone');
 zone.addEventListener('pointerdown',function(e){
  if(e.button===2)return;
  if(e.target.closest('button')||e.target.closest('#liste'))return;
- debutX=e.clientX;debutY=e.clientY;
+ debutX=e.clientX;debutY=e.clientY;debutToucher=Date.now();
  clearTimeout(minuteur);
  minuteur=setTimeout(function(){
   minuteur=null;
@@ -403,6 +407,7 @@ zone.addEventListener('pointerdown',function(e){
    dessine=false;trait=null;redessiner();
   }
   if(navigator.vibrate)navigator.vibrate(40);
+  dernierAppuiLong=Date.now();
   basculerMenus();
  },650);
 },true);
@@ -410,7 +415,7 @@ zone.addEventListener('pointermove',function(e){
  if(minuteur&&Math.hypot(e.clientX-debutX,e.clientY-debutY)>12){clearTimeout(minuteur);minuteur=null;}
 },true);
 ['pointerup','pointercancel'].forEach(function(ev){
- zone.addEventListener(ev,function(){clearTimeout(minuteur);minuteur=null;},true);
+ zone.addEventListener(ev,function(){clearTimeout(minuteur);minuteur=null;setTimeout(function(){debutToucher=0;},100);},true);
 });
 })();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
