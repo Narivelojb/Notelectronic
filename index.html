@@ -89,7 +89,7 @@ function pos(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);dessine=true;trait={gomme:gomme,c:couleur,w:(gomme?24:taille*(0.5+(e.pressure||0.5)))*(devicePixelRatio||1),p:[pos(e)]};page().traits.push(trait);redessiner()});
 canvas.addEventListener('pointermove',e=>{if(!dessine)return;e.preventDefault();trait.p.push(pos(e));redessiner()});
 ['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>dessine=false));
-document.querySelectorAll('.couleur').forEach(b=>b.onclick=()=>{couleur=b.dataset.c;gomme=false;document.querySelectorAll('.couleur').forEach(x=>x.classList.remove('actif'));b.classList.add('actif')});
+document.querySelectorAll('.couleur').forEach(b=>b.onclick=()=>{couleur=b.dataset.c;gomme=false;if(window.appliquerTexte)appliquerTexte();document.querySelectorAll('.couleur').forEach(x=>x.classList.remove('actif'));b.classList.add('actif')});
 $('taille').onclick=e=>{ti=(ti+1)%3;taille=tailles[ti];e.target.textContent='Trait : '+noms[ti]};
 $('clavier').onclick=()=>$('texteClavier').focus();
 $('texteClavier').addEventListener('input',e=>page().texte=e.target.value);
@@ -124,7 +124,7 @@ document.getElementById('rondBleu').addEventListener('click',function(){var h=do
 var box=document.querySelectorAll('.sous')[0]; if(!box) return;
 [['#000000','Noir'],['#8b4513','Marron'],['#8e44ad','Violet']].forEach(function(c){
  var b=document.createElement('button');b.className='couleur';b.dataset.c=c[0];b.style.background=c[0];b.setAttribute('aria-label',c[1]);b.title='Stylo '+c[1];
- b.onclick=function(){couleur=c[0];gomme=false;document.querySelectorAll('.couleur').forEach(function(x){x.classList.remove('actif')});b.classList.add('actif');};
+ b.onclick=function(){couleur=c[0];gomme=false;document.querySelectorAll('.couleur').forEach(function(x){x.classList.remove('actif')});b.classList.add('actif');if(window.appliquerTexte)appliquerTexte();};
  box.insertBefore(b,document.getElementById('taille'));
 });
 var lab=document.createElement('span');lab.className='etiquetteFond';lab.textContent='Fond :';box.appendChild(lab);
@@ -170,7 +170,7 @@ function duree(txt){var v=prompt(txt,'5');if(v===null)return 0;v=v.trim();if(v.i
 b1.onclick=function(){if(mode==='min'){stop();return;}var sec=duree('Minuterie, en minutes :\nExemple : 5  ou  1:30');if(sec<=0)return;stop();mode='min';fin=Date.now()+sec*1000;aff.style.display='none';horloge.style.display='block';timer=setInterval(function(){if(Date.now()>=fin){stop();bip();}},250);};
 b2.onclick=function(){if(mode==='reb'){stop();aff.style.display='none';return;}var sec=duree('Compte à rebours, en minutes :\nExemple : 5  ou  1:30');if(sec<=0)return;stop();mode='reb';fin=Date.now()+sec*1000;aff.style.display='block';aff.textContent=fmt(sec);timer=setInterval(function(){var r=(fin-Date.now())/1000;aff.textContent=fmt(r);if(r<=0){stop();aff.textContent='00:00';bip();setTimeout(function(){aff.style.display='none';},4000);}},250);};
 })();
-(function(){ /* police et taille des caracteres du clavier */
+(function(){ /* police, taille et couleur des caracteres du clavier */
 var polices=[['Arial','Arial, sans-serif'],['Times','"Times New Roman", serif'],['Courier','"Courier New", monospace'],['Comic','"Comic Sans MS", cursive'],['Verdana','Verdana, sans-serif'],['Georgia','Georgia, serif']];
 var tailles=[10,12,14,18,20];
 var bp=document.createElement('button');bp.id='policeTexte';
@@ -184,6 +184,8 @@ window.appliquerTexte=function(){
  var ti=(typeof p.tailleTexte==='number'&&p.tailleTexte<tailles.length)?p.tailleTexte:4;
  ta.style.fontFamily=polices[pi][1];
  ta.style.fontSize=tailles[ti]+'px';
+ ta.style.color=couleur;
+ ta.style.caretColor=couleur;
  bp.textContent='Police : '+polices[pi][0];
  bt.textContent='Texte : '+tailles[ti];
 };
