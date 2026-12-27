@@ -52,7 +52,7 @@ header .menu:nth-child(3) .sous button{background:#1e9e57 !important;color:#fff 
 #numPage{right:42px !important;bottom:16px !important}
 html,body,#zone,canvas{-webkit-touch-callout:none !important;-webkit-user-select:none;user-select:none}
 canvas{touch-action:none !important}
-</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2e4f"><link rel="icon" type="image/png" href="icon-192.png"></head><body>
+</style><style>#lireLivre,#dernierLivre{display:none !important}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2e4f"><link rel="icon" type="image/png" href="icon-192.png"></head><body>
 <header>
 <div class="menu"><button class="titreMenu">✎ Écriture ▾</button><div class="sous">
 <button class="couleur actif" data-c="#ffffff" style="background:#ffffff" aria-label="Blanc"></button>
@@ -767,7 +767,7 @@ auDoigt("livreSuiv",function(){document.getElementById("livreSuiv").click();});
 auDoigt("livrePrec",function(){document.getElementById("livrePrec").click();});
 /* numero de version visible dans Outils, pour verifier la tablette */
 var box=document.querySelectorAll(".sous")[1];
-var v=document.createElement("span");v.id="versionAppli";v.textContent="Version 37";
+var v=document.createElement("span");v.id="versionAppli";v.textContent="Version 38";
 v.style.cssText="color:#fff;font-size:12px;align-self:center;padding:4px 8px;opacity:.85";
 box.appendChild(v);
 })();
