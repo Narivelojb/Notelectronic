@@ -318,4 +318,73 @@ document.getElementById('rondBleu').addEventListener('click',function(){
  if(!document.querySelector('header').classList.contains('ouvert'))fermerTout();
 });
 })();
+</script><script>
+(function(){ /* clavier : sous-menus avec les autres, curseur au toucher, bouton horloge date */
+var box=document.querySelectorAll('.sous')[0];
+var menuClavier=document.getElementById('menuClavier');
+var ta=document.getElementById('texteClavier');
+var modeClavier=false;
+/* petit bouton horloge dans le coin du menu clavier */
+menuClavier.style.position='fixed';
+var bh=document.createElement('button');bh.id='boutonHorloge';bh.textContent='🕐';
+bh.title='Insérer la date et l\'heure';bh.setAttribute('aria-label','Insérer la date et l\'heure');
+bh.style.cssText='background:#ffd60a;color:#000;border:0;border-radius:50%;width:30px;height:30px;padding:0;cursor:pointer;font-size:16px;align-self:center';
+menuClavier.appendChild(bh);
+bh.onclick=function(e){
+ e.stopPropagation();
+ var d=new Date();
+ var txt=d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ var debut=(typeof ta.selectionStart==='number')?ta.selectionStart:ta.value.length;
+ var fin=(typeof ta.selectionEnd==='number')?ta.selectionEnd:debut;
+ ta.value=ta.value.slice(0,debut)+txt+ta.value.slice(fin);
+ page().texte=ta.value;
+ ta.focus();ta.setSelectionRange(debut+txt.length,debut+txt.length);
+};
+/* clavier : les autres boutons restent affiches, comme stylo/fond/trait */
+document.getElementById('clavier').addEventListener('click',function(){
+ modeClavier=(menuClavier.style.display==='flex');
+ if(modeClavier){
+  setTimeout(function(){
+   document.querySelector('header').classList.add('ouvert');
+   document.body.classList.add('menusOuverts');
+   box.classList.add('ouvert');
+  },0);
+ }
+});
+/* choisir un autre outil coupe le mode clavier */
+document.querySelectorAll('.sous button').forEach(function(b){
+ if(b.id==='clavier')return;
+ b.addEventListener('click',function(){modeClavier=false;});
+});
+/* toucher l'ecran au doigt : curseur a l'endroit touche (le stylet continue de dessiner) */
+function placerCurseur(e){
+ var r=ta.getBoundingClientRect();
+ var fs=parseFloat(getComputedStyle(ta).fontSize)||20;
+ var lh=fs*1.5,pad=12;
+ var ligne=Math.max(0,Math.floor((e.clientY-r.top-pad)/lh));
+ var x=e.clientX-r.left-pad;
+ var lignes=ta.value.split('\n');
+ while(lignes.length<=ligne)lignes.push('');
+ var c=document.createElement('canvas').getContext('2d');
+ c.font=getComputedStyle(ta).font;
+ var texteLigne=lignes[ligne],col=0;
+ while(col<texteLigne.length&&c.measureText(texteLigne.slice(0,col+1)).width<=x)col++;
+ var largeur=c.measureText(texteLigne).width;
+ if(x>largeur){
+  var esp=c.measureText(' ').width||fs*0.3;
+  var nb=Math.round((x-largeur)/esp);
+  if(nb>0){lignes[ligne]=texteLigne+' '.repeat(nb);col=lignes[ligne].length;}
+ }
+ ta.value=lignes.join('\n');page().texte=ta.value;
+ var pos=0;for(var i=0;i<ligne;i++)pos+=lignes[i].length+1;pos+=col;
+ ta.focus();ta.setSelectionRange(pos,pos);
+}
+document.getElementById('zone').addEventListener('pointerdown',function(e){
+ if(!modeClavier)return;
+ if(e.pointerType==='pen')return;
+ if(e.target.closest('button')||e.target.closest('#liste'))return;
+ e.preventDefault();e.stopPropagation();
+ placerCurseur(e);
+},true);
+})();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
