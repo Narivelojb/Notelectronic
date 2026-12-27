@@ -176,8 +176,13 @@ var tailles=[10,12,14,18,20];
 var bp=document.createElement('button');bp.id='policeTexte';
 var bt=document.createElement('button');bt.id='tailleTexte';
 var clavier=document.getElementById('clavier');
-clavier.parentNode.insertBefore(bt,clavier.nextSibling);
-clavier.parentNode.insertBefore(bp,clavier.nextSibling);
+var menuClavier=document.createElement('div');menuClavier.id='menuClavier';
+menuClavier.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:10003;display:none;gap:6px;background:#08233d;border:1px solid #1877F2;border-radius:10px;padding:6px;box-shadow:0 6px 16px rgba(0,0,0,.5)';
+bp.style.cssText='background:#1877F2;color:#fff;border:0;border-radius:7px;padding:7px 12px;cursor:pointer';
+bt.style.cssText='background:#1877F2;color:#fff;border:0;border-radius:7px;padding:7px 12px;cursor:pointer';
+menuClavier.append(bp,bt);document.body.appendChild(menuClavier);
+menuClavier.addEventListener('click',function(e){e.stopPropagation();});
+clavier.onclick=function(e){e.stopPropagation();var ouvert=menuClavier.style.display==='flex';menuClavier.style.display=ouvert?'none':'flex';document.getElementById('listePoliceTaille').style.display='none';document.getElementById('texteClavier').focus();};
 window.appliquerTexte=function(){
  var p=page(),ta=document.getElementById('texteClavier');
  var pi=(typeof p.police==='number')?p.police:0;
@@ -190,7 +195,7 @@ window.appliquerTexte=function(){
  bt.textContent='Texte : '+tailles[ti];
 };
 var liste=document.createElement('div');liste.id='listePoliceTaille';
-liste.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:10003;display:none;flex-direction:column;gap:4px;background:#08233d;border:1px solid #1877F2;border-radius:10px;padding:6px;max-height:55vh;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.5)';
+liste.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:140px;z-index:10004;display:none;flex-direction:column;gap:4px;background:#08233d;border:1px solid #1877F2;border-radius:10px;padding:6px;max-height:55vh;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.5)';
 document.body.appendChild(liste);liste.addEventListener('click',function(e){e.stopPropagation();});
 function montrerListe(items,actuel,choisir){
  if(liste.style.display==='flex'&&liste.dataset.quoi===items){liste.style.display='none';return;}
