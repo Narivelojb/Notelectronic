@@ -215,4 +215,107 @@ bp.onclick=function(e){e.stopPropagation();var p=page();montrerListe('police',(t
 bt.onclick=function(e){e.stopPropagation();var p=page();montrerListe('taille',(typeof p.tailleTexte==='number'&&p.tailleTexte<tailles.length?p.tailleTexte:4),function(i){page().tailleTexte=i;});};
 appliquerTexte();
 })();
+</script><script>
+(function(){ /* stylo, fond, trait en listes + fermeture des menus */
+var box=document.querySelectorAll('.sous')[0];
+var liste=document.createElement('div');liste.id='listeChoix';
+liste.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:10004;display:none;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 8px);background:#08233d;border:1px solid #1877F2;border-radius:10px;padding:6px;box-shadow:0 6px 16px rgba(0,0,0,.5)';
+document.body.appendChild(liste);
+function fermerTout(){
+ document.querySelectorAll('.sous').forEach(function(x){x.classList.remove('ouvert')});
+ var h=document.querySelector('header');h.classList.remove('ouvert');
+ document.body.classList.remove('menusOuverts');
+ liste.style.display='none';
+ var mc=document.getElementById('menuClavier');if(mc)mc.style.display='none';
+ var lp=document.getElementById('listePoliceTaille');if(lp)lp.style.display='none';
+}
+window.fermerToutMenus=fermerTout;
+/* cacher toutes les couleurs, ne garder qu'un bouton stylo et un bouton fond */
+var couleursStylo=[].slice.call(box.querySelectorAll('.couleur'));
+var couleursFond=[].slice.call(box.querySelectorAll('.fondCouleur'));
+couleursStylo.concat(couleursFond).forEach(function(b){b.style.display='none'});
+var et=box.querySelector('.etiquetteFond');if(et)et.style.display='none';
+[].slice.call(box.querySelectorAll('button')).forEach(function(x){if(x.textContent.indexOf('Fond image')>=0)x.style.display='none'});
+function boutonChoix(id,texte,forme){
+ var b=document.createElement('button');b.id=id;
+ b.style.cssText='background:#1877F2;color:#fff;border:0;border-radius:7px;padding:5px 10px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12px';
+ var s=document.createElement('span');s.textContent=texte;
+ var r=document.createElement('span');r.className='pastille';
+ r.style.cssText='display:inline-block;width:20px;height:20px;border:2px solid #fff;border-radius:'+(forme==='rond'?'50%':'6px');
+ b.append(s,r);return b;
+}
+var btnStylo=boutonChoix('choixStylo','Stylo','rond');
+var btnFond=boutonChoix('choixFond','Fond','carre');
+box.insertBefore(btnFond,box.firstChild);
+box.insertBefore(btnStylo,box.firstChild);
+function majPastilles(){
+ btnStylo.querySelector('.pastille').style.background=couleur;
+ btnFond.querySelector('.pastille').style.background=page().fond||'#111111';
+}
+majPastilles();
+function montrer(quoi){
+ if(liste.style.display==='flex'&&liste.dataset.quoi===quoi){liste.style.display='none';return;}
+ liste.dataset.quoi=quoi;liste.innerHTML='';
+ var mc=document.getElementById('menuClavier');if(mc)mc.style.display='none';
+ var lp=document.getElementById('listePoliceTaille');if(lp)lp.style.display='none';
+ if(quoi==='trait'){
+  [['fin',2],['moyen',4],['gros',8]].forEach(function(v,i){
+   var b=document.createElement('button');b.textContent='Trait : '+v[0];
+   b.style.cssText='background:'+(taille===v[1]?'#ffd60a':'#1877F2')+';color:'+(taille===v[1]?'#000':'#fff')+';border:0;border-radius:7px;padding:7px 12px;cursor:pointer';
+   b.onclick=function(e){e.stopPropagation();ti=i;taille=v[1];gomme=false;document.getElementById('taille').textContent='Trait : '+v[0];fermerTout();};
+   liste.appendChild(b);
+  });
+ }else{
+  var source=(quoi==='stylo')?couleursStylo:couleursFond;
+  source.forEach(function(orig){
+   var b=document.createElement('button');
+   b.title=orig.title||orig.getAttribute('aria-label')||'';
+   b.setAttribute('aria-label',b.title);
+   b.style.cssText='width:30px;height:30px;padding:0;cursor:pointer;border:2px solid #fff;border-radius:'+(quoi==='stylo'?'50%':'7px')+';background:'+(orig.dataset.c||orig.style.background);
+   b.onclick=function(e){e.stopPropagation();orig.click();majPastilles();fermerTout();};
+   liste.appendChild(b);
+  });
+  if(quoi==='fond'){
+   var bi=[].slice.call(box.querySelectorAll('button')).filter(function(x){return x.textContent.indexOf('Fond image')>=0})[0];
+   if(bi){bi.style.display='none';
+    var b2=document.createElement('button');b2.textContent='🖼 Fond image';
+    b2.style.cssText='background:#1877F2;color:#fff;border:0;border-radius:7px;padding:7px 12px;cursor:pointer';
+    b2.onclick=function(e){e.stopPropagation();fermerTout();bi.click();};
+    liste.appendChild(b2);
+   }
+  }
+ }
+ liste.style.display='flex';
+}
+btnStylo.onclick=function(e){e.stopPropagation();montrer('stylo');};
+btnFond.onclick=function(e){e.stopPropagation();montrer('fond');};
+var btnTrait=document.getElementById('taille');
+btnTrait.onclick=function(e){e.stopPropagation();montrer('trait');};
+/* fermer tous les menus : clic sur l'ecran */
+document.getElementById('zone').addEventListener('pointerdown',function(e){
+ if(e.target.closest('button')||e.target.closest('#liste'))return;
+ fermerTout();
+},true);
+/* clic sur un autre menu : fermer les listes ouvertes */
+document.querySelectorAll('.titreMenu').forEach(function(b){
+ b.addEventListener('click',function(){
+  liste.style.display='none';
+  var mc=document.getElementById('menuClavier');if(mc)mc.style.display='none';
+  var lp=document.getElementById('listePoliceTaille');if(lp)lp.style.display='none';
+ });
+});
+/* clic sur un sous-menu (hors ceux qui ouvrent une liste) : tout fermer */
+document.querySelectorAll('.sous button').forEach(function(b){
+ if(b.id==='choixStylo'||b.id==='choixFond'||b.id==='taille'||b.id==='clavier')return;
+ if(b.classList.contains('couleur')||b.classList.contains('fondCouleur'))return;
+ b.addEventListener('click',function(){setTimeout(fermerTout,0);});
+});
+/* choix police/texte fait : tout fermer */
+var lp=document.getElementById('listePoliceTaille');
+if(lp)lp.addEventListener('click',function(){setTimeout(fermerTout,0);});
+/* rond bleu qui ferme : tout fermer aussi */
+document.getElementById('rondBleu').addEventListener('click',function(){
+ if(!document.querySelector('header').classList.contains('ouvert'))fermerTout();
+});
+})();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
