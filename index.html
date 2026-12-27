@@ -45,7 +45,7 @@ header .menu:nth-child(2) .sous button{background:#e67e22 !important;color:#fff 
 header .menu:nth-child(3) .sous button{background:#1e9e57 !important;color:#fff !important}
 .fondCouleur{width:24px;height:24px;border-radius:6px;border:2px solid #fff;padding:0;cursor:pointer}
 .etiquetteFond{color:#fff;font-size:12px;align-self:center}
-</style></head><body>
+</style><style>.menu .sous{flex-wrap:wrap !important;max-height:45vh;overflow-y:auto}header.ouvert{z-index:10001 !important}.menu .sous{z-index:10001 !important}#zoneNomNote{z-index:10000 !important}#fermerNote{font-size:12px !important;padding:5px 10px !important}#rondBleu{z-index:10002 !important}#imageFond{z-index:0}#c{z-index:1}</style></head><body>
 <header>
 <div class="menu"><button class="titreMenu">✎ Écriture ▾</button><div class="sous">
 <button class="couleur actif" data-c="#ffffff" style="background:#ffffff" aria-label="Blanc"></button>
@@ -94,7 +94,7 @@ $('clavier').onclick=()=>$('texteClavier').focus();
 $('texteClavier').addEventListener('input',e=>page().texte=e.target.value);
 $('gomme').onclick=()=>gomme=true;
 $('annuler').onclick=()=>{page().traits.pop();redessiner()};
-$('effacer').onclick=()=>{if(confirm('Tout effacer cette page ?')){page().traits=[];page().texte='';page().image='';afficherPage()}};
+$('effacer').onclick=()=>{if(confirm('Tout effacer cette page ?')){page().traits=[];page().texte='';afficherPage()}};
 $('nouvelle').onclick=()=>{if(confirm('Nouvelle note ? Les pages non enregistrées seront perdues.')){pages=[{traits:[],texte:'',image:''}];pageActuelle=0;afficherPage()}};
 function allerPage(n){page().texte=$('texteClavier').value;pageActuelle=n;if(!pages[pageActuelle])pages[pageActuelle]={traits:[],texte:'',image:''};afficherPage()}
 $('pageSuivante').onclick=()=>allerPage(pageActuelle+1);
@@ -132,7 +132,7 @@ var lab=document.createElement('span');lab.className='etiquetteFond';lab.textCon
 var bi=document.createElement('button');bi.textContent='🖼 Fond image';box.appendChild(bi);
 var inp=document.getElementById('fichierFond');
 bi.onclick=function(){inp.click();};
-inp.onchange=function(){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){page().image=r.result;afficherPage();};r.readAsDataURL(f);inp.value='';};
+inp.onchange=function(){var f=inp.files[0];if(!f)return;var url=URL.createObjectURL(f);var im=new Image();im.onload=function(){var s=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));var c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);page().image=c.toDataURL('image/jpeg',0.82);afficherPage();};im.onerror=function(){alert('Image impossible à lire.');};im.src=url;inp.value='';};
 })();
 (function(){ /* fermer note */
 var nom=document.getElementById('nomNote'),b=document.getElementById('fermerNote');
