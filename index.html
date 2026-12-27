@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Narivelo note</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjMGIyZTRmIi8+PHBhdGggZD0iTTcwIDE1IEw4NSAzMCBMNDAgNzUgTDIyIDc4IEwyNSA2MCBaIiBmaWxsPSIjZmZmZmZmIi8+PHBhdGggZD0iTTI1IDYwIEw0MCA3NSBMMjIgNzggWiIgZmlsbD0iIzE4NzdGMiIvPjwvc3ZnPg=="><link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjMGIyZTRmIi8+PHBhdGggZD0iTTcwIDE1IEw4NSAzMCBMNDAgNzUgTDIyIDc4IEwyNSA2MCBaIiBmaWxsPSIjZmZmZmZmIi8+PHBhdGggZD0iTTI1IDYwIEw0MCA3NSBMMjIgNzggWiIgZmlsbD0iIzE4NzdGMiIvPjwvc3ZnPg=="><meta name="application-name" content="Narivelo note"><meta name="apple-mobile-web-app-title" content="Narivelo note">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:#0b2e4f;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:4px;display:flex;gap:5px;align-items:center;background:#08233d;position:relative;z-index:10}
+button{border:0;border-radius:8px;padding:6px 9px;font-size:13px;background:#1877F2;color:#fff;cursor:pointer}
+button:active{opacity:.7}
+.menu{position:relative}.menu>button{padding:5px 9px;font-size:13px}
+.sous{display:none;position:absolute;top:calc(100% + 4px);left:0;background:#08233d;border:1px solid #1877F2;border-radius:8px;padding:5px;gap:4px;flex-wrap:wrap;width:max-content;max-width:92vw;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.sous.ouvert{display:flex}.sous button{padding:4px 7px;font-size:12px;border-radius:6px}
+.couleur{width:24px;height:24px;border-radius:50%;border:2px solid #fff;padding:0}.actif{outline:3px solid #ffd60a}
+#dateHeure{margin-left:auto;text-align:right;font-size:12px;line-height:1.25;padding-right:4px;white-space:nowrap}
+#zone{flex:1;position:relative;background:#111;overflow:hidden}
+#imageFond{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#texteClavier{position:absolute;inset:0;width:100%;height:100%;z-index:3;background:transparent;color:#fff;caret-color:#ffd60a;border:0;outline:0;padding:12px;font-size:20px;line-height:1.5;font-family:Arial,sans-serif;resize:none;pointer-events:none}
+#pageSuivante,#pagePrecedente{position:absolute;bottom:10px;z-index:6;width:38px;height:38px;border-radius:50%;padding:0;font-size:20px;line-height:1}
+#pageSuivante{right:10px}#pagePrecedente{left:10px}
+#numPage{position:absolute;right:54px;bottom:20px;z-index:6;font-size:12px;opacity:.85;pointer-events:none}
+#liste{display:none;position:absolute;inset:0;background:rgba(8,35,61,.97);overflow:auto;padding:14px;z-index:20}
+.note{background:#123c63;border-radius:12px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}small{opacity:.85}
+</style><style>
+header{display:none !important}
+header.ouvert{display:flex !important;padding-left:34px !important}
+#rondBleu{position:fixed;top:8px;left:8px;width:20px;height:20px;border-radius:50%;background:#1877F2;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:9999;padding:0;cursor:pointer}
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2e4f"><link rel="icon" type="image/png" href="icon-192.png"></head><body>
+<header>
+<div class="menu"><button class="titreMenu">✎ Écriture ▾</button><div class="sous">
+<button class="couleur actif" data-c="#ffffff" style="background:#ffffff" aria-label="Blanc"></button>
+<button class="couleur" data-c="#ffd60a" style="background:#ffd60a" aria-label="Jaune"></button>
+<button class="couleur" data-c="#ff3b30" style="background:#ff3b30" aria-label="Rouge"></button>
+<button class="couleur" data-c="#32ade6" style="background:#32ade6" aria-label="Bleu"></button>
+<button class="couleur" data-c="#34c759" style="background:#34c759" aria-label="Vert"></button>
+<button id="taille">Trait : moyen</button>
+<button id="clavier">⌨ Clavier</button>
+</div></div>
+<div class="menu"><button class="titreMenu">🛠 Outils ▾</button><div class="sous">
+<button id="gomme">Gomme</button><button id="annuler">Annuler</button><button id="effacer">Tout effacer</button>
+</div></div>
+<div class="menu"><button class="titreMenu">📂 Note ▾</button><div class="sous">
+<button id="nouvelle">Nouvelle</button><button id="enregistrer">Enregistrer</button><button id="mesnotes">Mes notes</button>
+<button id="importer">Importer image / fichier</button><button id="png">PNG</button>
+</div></div>
+<div id="dateHeure"></div>
+<input type="file" id="fichier" accept="image/*,.txt,text/plain" style="display:none">
+</header>
+<div id="zone">
+<img id="imageFond" alt=""><canvas id="c"></canvas>
+<textarea id="texteClavier" placeholder=""></textarea>
+<button id="pagePrecedente" aria-label="Page précédente">‹</button><span id="numPage">Page 1</span><button id="pageSuivante" aria-label="Nouvelle page">›</button>
+<div id="liste"><h2>Mes notes</h2><button onclick="document.getElementById('liste').style.display='none'">Fermer</button><div id="notes"></div></div>
+</div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let pages=[{traits:[],texte:'',image:''}],pageActuelle=0;
+let couleur='#ffffff',taille=4,gomme=false,dessine=false,trait=null;
+const tailles=[2,4,8],noms=['fin','moyen','gros'];let ti=1;
+function page(){return pages[pageActuelle]}
+function majDate(){const d=new Date();$('dateHeure').innerHTML=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'<br>'+d.toLocaleTimeString('fr-FR')}
+majDate();setInterval(majDate,1000);
+function redessiner(){ctx.clearRect(0,0,canvas.width,canvas.height);if(!page().image){ctx.fillStyle='#111';ctx.fillRect(0,0,canvas.width,canvas.height)}for(const t of page().traits){ctx.strokeStyle=t.c;ctx.lineWidth=t.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();t.p.forEach((p,i)=>i?ctx.lineTo(p[0]*canvas.width,p[1]*canvas.height):ctx.moveTo(p[0]*canvas.width,p[1]*canvas.height));ctx.stroke()}}
+function afficherPage(){$('numPage').textContent='Page '+(pageActuelle+1);$('texteClavier').value=page().texte||'';const img=$('imageFond');if(page().image){img.src=page().image;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}redessiner()}
+function tailleCanvas(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;redessiner()}
+addEventListener('resize',tailleCanvas);
+function pos(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);dessine=true;trait={c:gomme?'#111':couleur,w:(gomme?24:taille*(0.5+(e.pressure||0.5)))*(devicePixelRatio||1),p:[pos(e)]};page().traits.push(trait);redessiner()});
+canvas.addEventListener('pointermove',e=>{if(!dessine)return;e.preventDefault();trait.p.push(pos(e));redessiner()});
+['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>dessine=false));
+document.querySelectorAll('.couleur').forEach(b=>b.onclick=()=>{couleur=b.dataset.c;gomme=false;document.querySelectorAll('.couleur').forEach(x=>x.classList.remove('actif'));b.classList.add('actif')});
+$('taille').onclick=e=>{ti=(ti+1)%3;taille=tailles[ti];e.target.textContent='Trait : '+noms[ti]};
+$('clavier').onclick=()=>$('texteClavier').focus();
+$('texteClavier').addEventListener('input',e=>page().texte=e.target.value);
+$('gomme').onclick=()=>gomme=true;
+$('annuler').onclick=()=>{page().traits.pop();redessiner()};
+$('effacer').onclick=()=>{if(confirm('Tout effacer cette page ?')){page().traits=[];page().texte='';page().image='';afficherPage()}};
+$('nouvelle').onclick=()=>{if(confirm('Nouvelle note ? Les pages non enregistrées seront perdues.')){pages=[{traits:[],texte:'',image:''}];pageActuelle=0;afficherPage()}};
+function allerPage(n){page().texte=$('texteClavier').value;pageActuelle=n;if(!pages[pageActuelle])pages[pageActuelle]={traits:[],texte:'',image:''};afficherPage()}
+$('pageSuivante').onclick=()=>allerPage(pageActuelle+1);
+$('pagePrecedente').onclick=()=>{if(pageActuelle>0)allerPage(pageActuelle-1)};
+$('importer').onclick=()=>$('fichier').click();
+$('fichier').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();if(f.type.startsWith('image/')){r.onload=()=>{page().image=r.result;afficherPage()};r.readAsDataURL(f)}else{r.onload=()=>{page().texte=r.result;$('texteClavier').value=r.result;$('texteClavier').focus()};r.readAsText(f)}e.target.value=''};
+function lire(){try{return JSON.parse(localStorage.getItem('notesStylet')||'[]')}catch(e){return[]}}
+$('enregistrer').onclick=()=>{page().texte=$('texteClavier').value;const n=lire();n.unshift({date:new Date().toLocaleString('fr-FR'),pages});try{localStorage.setItem('notesStylet',JSON.stringify(n));alert('Note enregistrée dans cette tablette / ce navigateur.')}catch(e){alert('Note trop grande, image trop lourde pour enregistrer.')}};
+$('mesnotes').onclick=()=>{const box=$('notes');box.innerHTML='';const n=lire();if(!n.length)box.innerHTML='<p>Aucune note enregistrée.</p>';n.forEach((note,i)=>{const d=document.createElement('div');d.className='note';d.innerHTML='<span>Note<br><small>'+note.date+'</small></span>';const o=document.createElement('button');o.textContent='Ouvrir';o.onclick=()=>{pages=note.pages||[{traits:note.traits||[],texte:'',image:''}];pageActuelle=0;afficherPage();$('liste').style.display='none'};const s=document.createElement('button');s.textContent='Supprimer';s.onclick=()=>{if(confirm('Supprimer cette note ?')){n.splice(i,1);localStorage.setItem('notesStylet',JSON.stringify(n));$('mesnotes').click()}};d.append(o,s);box.appendChild(d)});$('liste').style.display='block'};
+$('png').onclick=()=>{const a=document.createElement('a');a.download='note.png';a.href=canvas.toDataURL('image/png');a.click()};
+document.querySelectorAll('.titreMenu').forEach(b=>b.onclick=e=>{e.stopPropagation();const sous=b.nextElementSibling,etait=sous.classList.contains('ouvert');document.querySelectorAll('.sous').forEach(x=>x.classList.remove('ouvert'));if(!etait)sous.classList.add('ouvert')});
+document.querySelectorAll('.sous button').forEach(b=>b.addEventListener('click',()=>{if(b.id!=='taille')document.querySelectorAll('.sous').forEach(x=>x.classList.remove('ouvert'))}));
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))document.querySelectorAll('.sous').forEach(x=>x.classList.remove('ouvert'))});
+tailleCanvas();afficherPage();
+</script><button id="rondBleu" aria-label="Menus"></button>
+<script>document.getElementById('rondBleu').addEventListener('click',function(){var h=document.querySelector('header');if(h)h.classList.toggle('ouvert');});</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
