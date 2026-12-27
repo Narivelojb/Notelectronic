@@ -446,13 +446,13 @@ zone.addEventListener('pointerup',function(e){
 },true);
 zone.addEventListener('pointercancel',function(){x0=null;idToucher=null;},true);
 })();
-</script><input type="file" id="fichierLivre" accept=".pdf,.txt,.epub,.html,.htm,application/pdf,text/plain" style="display:none">
+</script><input type="file" id="fichierLivre" accept="*/*" style="position:fixed;left:-9999px;top:0;opacity:0">
 <div id="lecteurLivre" style="display:none;position:fixed;inset:0;z-index:20000;background:#0b2e4f;color:#fff;flex-direction:column">
  <div style="display:flex;align-items:center;gap:6px;padding:6px;background:#08233d">
   <span id="titreLivre" style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-  <button id="livreMoins" style="background:#1877F2;color:#fff;border:0;border-radius:7px;padding:6px 10px;cursor:pointer">A-</button>
-  <button id="livrePlus" style="background:#1877F2;color:#fff;border:0;border-radius:7px;padding:6px 10px;cursor:pointer">A+</button>
-  <button id="livreFermer" style="background:#e02b20;color:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer">Fermer</button>
+  <button id="livreMoins" style="background:#1877F2;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-size:18px;cursor:pointer;touch-action:manipulation">A-</button>
+  <button id="livrePlus" style="background:#1877F2;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-size:18px;cursor:pointer;touch-action:manipulation">A+</button>
+  <button id="livreFermer" style="background:#e02b20;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-size:16px;cursor:pointer;touch-action:manipulation">Fermer</button>
  </div>
  <div id="pageLivre" style="flex:1;overflow-y:auto;padding:18px;font-size:20px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word"></div>
  <iframe id="pdfLivre" style="display:none;flex:1;width:100%;border:0;background:#fff"></iframe>
@@ -510,7 +510,7 @@ function decouper(texte){
 function ouvrirTexte(titre,texte,cle){
  cleLivre=cle||titre;
  pagesLivre=decouper(texte);
- pdfEl.style.display="none";pageEl.style.display="block";barre.style.display="flex";
+ pdfEl.style.display="none";pageEl.style.display="block";barre.style.display="flex";var lienPdf=document.getElementById("lienPdf");if(lienPdf)lienPdf.style.display="none";
  try{pageLivreActuelle=parseInt(localStorage.getItem("livrePage:"+cleLivre))||0;}catch(e){pageLivreActuelle=0;}
  ouvrirLecteur(titre);
  montrerPageLivre();
@@ -524,7 +524,7 @@ function texteDepuisHtml(html){
  return d.body?d.body.innerText:"";
 }
 async function lireEpub(fichier){
- var buf=new Uint8Array(await fichier.arrayBuffer());
+ var buf=new Uint8Array(await lireFichier(fichier,true));
  var vue=new DataView(buf.buffer);
  function u16(o){return vue.getUint16(o,true);}
  function u32(o){return vue.getUint32(o,true);}
@@ -544,8 +544,11 @@ async function lireEpub(fichier){
   var debut=e.offset+30+u16(e.offset+26)+u16(e.offset+28);
   var donnees=buf.slice(debut,debut+e.tailleComp);
   if(e.methode===0)return new TextDecoder().decode(donnees);
-  var flux=new Blob([donnees]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return await new Response(flux).text();
+  if(typeof DecompressionStream!=="undefined"){
+   var flux=new Blob([donnees]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+   return await new Response(flux).text();
+  }
+  return new TextDecoder().decode(window.__inflater(donnees));
  }
  var container=await extraire("META-INF/container.xml");
  var cheminOpf="";
@@ -569,7 +572,15 @@ async function lireEpub(fichier){
  if(!morceaux.length)throw new Error("epub vide");
  return morceaux.join("\n\n");
 }
-b.onclick=function(){inp.click();};
+function lireFichier(fichier,binaire){
+ return new Promise(function(res,rej){
+  var r=new FileReader();
+  r.onload=function(){res(r.result);};
+  r.onerror=function(){rej(new Error("lecture"));};
+  if(binaire)r.readAsArrayBuffer(fichier);else r.readAsText(fichier);
+ });
+}
+b.onclick=function(e){e.stopPropagation();inp.click();};
 inp.onchange=async function(){
  var fichier=inp.files[0];inp.value="";
  if(!fichier)return;
@@ -583,12 +594,15 @@ inp.onchange=async function(){
    pageEl.style.display="none";barre.style.display="none";
    pdfEl.style.display="block";pdfEl.src=urlPdf;
    ouvrirLecteur(nom);
+   var lien=document.getElementById("lienPdf");
+   if(!lien){lien=document.createElement("a");lien.id="lienPdf";lien.textContent="📄 Ouvrir le PDF";lien.target="_blank";lien.style.cssText="position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:6;background:#1877F2;color:#fff;padding:10px 18px;border-radius:9px;text-decoration:none;font-size:15px";lecteur.appendChild(lien);}
+   lien.href=urlPdf;lien.style.display="block";
   }else if(bas.endsWith(".epub")){
    ouvrirTexte(nom,await lireEpub(fichier),cle);
   }else if(bas.endsWith(".html")||bas.endsWith(".htm")){
-   ouvrirTexte(nom,texteDepuisHtml(await fichier.text()),cle);
+   ouvrirTexte(nom,texteDepuisHtml(await lireFichier(fichier,false)),cle);
   }else{
-   ouvrirTexte(nom,await fichier.text(),cle);
+   ouvrirTexte(nom,await lireFichier(fichier,false),cle);
   }
  }catch(e){alert("Impossible de lire ce livre. Essaie un fichier PDF, EPUB ou TXT.");}
 };
@@ -601,6 +615,7 @@ bDernier.onclick=function(){
 };
 document.getElementById("livreFermer").onclick=function(){
  lecteur.style.display="none";
+ var lien=document.getElementById("lienPdf");if(lien)lien.style.display="none";
  pdfEl.src="about:blank";
 };
 document.getElementById("livreSuiv").onclick=function(){pageLivreActuelle++;montrerPageLivre();};
@@ -654,5 +669,106 @@ setInterval(function(){
  ld.style.display=pdf?"none":"flex";
  lg.style.display=(!pdf&&document.getElementById("livrePrec").style.visibility!=="hidden")?"flex":"none";
 },300);
+})();
+</script><script>
+window.__inflater=function(donnees){ /* decompression deflate pour EPUB, anciens navigateurs */
+ var pos=0,bitBuf=0,bitCnt=0,sortie=[];
+ function bits(n){
+  while(bitCnt<n){bitBuf|=donnees[pos++]<<bitCnt;bitCnt+=8;}
+  var v=bitBuf&((1<<n)-1);bitBuf>>=n;bitCnt-=n;return v;
+ }
+ function arbre(longueurs){
+  var max=0,i;for(i=0;i<longueurs.length;i++)if(longueurs[i]>max)max=longueurs[i];
+  var compte=new Array(max+1).fill(0);
+  for(i=0;i<longueurs.length;i++)if(longueurs[i])compte[longueurs[i]]++;
+  var code=0,prochain=new Array(max+1).fill(0);
+  for(i=1;i<=max;i++){code=(code+compte[i-1])<<1;prochain[i]=code;}
+  var table={};
+  for(i=0;i<longueurs.length;i++){
+   if(longueurs[i]){table[longueurs[i]+":"+prochain[longueurs[i]]]=i;prochain[longueurs[i]]++;}
+  }
+  return {table:table,max:max};
+ }
+ function decoder(a){
+  var code=0;
+  for(var l=1;l<=a.max;l++){
+   code=(code<<1)|bits(1);
+   var v=a.table[l+":"+code];
+   if(v!==undefined)return v;
+  }
+  throw new Error("deflate");
+ }
+ var lgBase=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+ var lgExtra=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+ var distBase=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+ var distExtra=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ var ordre=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+ var dernier=0;
+ while(!dernier){
+  dernier=bits(1);
+  var type=bits(2);
+  if(type===0){
+   bitBuf=0;bitCnt=0;
+   var len=donnees[pos]|(donnees[pos+1]<<8);pos+=4;
+   for(var i=0;i<len;i++)sortie.push(donnees[pos++]);
+  }else{
+   var litLong,distLong;
+   if(type===1){
+    litLong=[];for(var i=0;i<288;i++)litLong.push(i<144?8:(i<256?9:(i<280?7:8)));
+    distLong=new Array(32).fill(5);
+   }else{
+    var hlit=bits(5)+257,hdist=bits(5)+1,hclen=bits(4)+4;
+    var codeLong=new Array(19).fill(0);
+    for(var i=0;i<hclen;i++)codeLong[ordre[i]]=bits(3);
+    var arbreCode=arbre(codeLong);
+    var toutes=[];
+    while(toutes.length<hlit+hdist){
+     var s=decoder(arbreCode);
+     if(s<16)toutes.push(s);
+     else if(s===16){var rep=3+bits(2),v=toutes[toutes.length-1];while(rep--)toutes.push(v);}
+     else if(s===17){var rep2=3+bits(3);while(rep2--)toutes.push(0);}
+     else{var rep3=11+bits(7);while(rep3--)toutes.push(0);}
+    }
+    litLong=toutes.slice(0,hlit);distLong=toutes.slice(hlit);
+   }
+   var arbreLit=arbre(litLong),arbreDist=arbre(distLong);
+   while(true){
+    var sym=decoder(arbreLit);
+    if(sym<256)sortie.push(sym);
+    else if(sym===256)break;
+    else{
+     var idx=sym-257;
+     var longueur=lgBase[idx]+bits(lgExtra[idx]);
+     var dsym=decoder(arbreDist);
+     var dist=distBase[dsym]+bits(distExtra[dsym]);
+     var debut=sortie.length-dist;
+     for(var k=0;k<longueur;k++)sortie.push(sortie[debut+k]);
+    }
+   }
+  }
+ }
+ return new Uint8Array(sortie);
+};
+</script><script>
+(function(){ /* touchesTablette : repondre au doigt, pas seulement au clic souris */
+function auDoigt(id,action){
+ var el=document.getElementById(id);if(!el)return;
+ el.addEventListener("touchend",function(e){
+  e.preventDefault();e.stopPropagation();
+  action();
+ },{passive:false});
+}
+auDoigt("lireLivre",function(){document.getElementById("fichierLivre").click();});
+auDoigt("dernierLivre",function(){document.getElementById("dernierLivre").click();});
+auDoigt("livrePlus",function(){document.getElementById("livrePlus").click();});
+auDoigt("livreMoins",function(){document.getElementById("livreMoins").click();});
+auDoigt("livreFermer",function(){document.getElementById("livreFermer").click();});
+auDoigt("livreSuiv",function(){document.getElementById("livreSuiv").click();});
+auDoigt("livrePrec",function(){document.getElementById("livrePrec").click();});
+/* numero de version visible dans Outils, pour verifier la tablette */
+var box=document.querySelectorAll(".sous")[1];
+var v=document.createElement("span");v.id="versionAppli";v.textContent="Version 37";
+v.style.cssText="color:#fff;font-size:12px;align-self:center;padding:4px 8px;opacity:.85";
+box.appendChild(v);
 })();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
