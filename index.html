@@ -41,7 +41,7 @@ header .menu:nth-child(3) .sous{background:#083d1e !important;border-color:#1e9e
 header .menu:nth-child(1) .sous button:not(.couleur){background:#1877F2 !important;color:#fff !important}
 header .menu:nth-child(2) .sous button{background:#e67e22 !important;color:#fff !important}
 header .menu:nth-child(3) .sous button{background:#1e9e57 !important;color:#fff !important}
-</style></head><body>
+</style><style>#zoneNomNote{position:fixed;top:4px;left:10px;z-index:9997;display:flex;align-items:center;gap:6px}#zoneNomNote #nomNote{position:static !important;max-width:32vw}#fermerNote{display:none;font-size:11px;padding:2px 7px;border-radius:6px;background:#e02b20;color:#fff;border:0;cursor:pointer}</style></head><body>
 <header>
 <div class="menu"><button class="titreMenu">✎ Écriture ▾</button><div class="sous">
 <button class="couleur actif" data-c="#ffffff" style="background:#ffffff" aria-label="Blanc"></button>
@@ -125,5 +125,28 @@ function bip(){try{var a=new (window.AudioContext||window.webkitAudioContext)();
 function duree(txt){var v=prompt(txt,'5');if(v===null)return 0;v=v.trim();if(v.indexOf(':')>=0){var p=v.split(':');return (parseInt(p[0])||0)*60+(parseInt(p[1])||0);}return Math.round((parseFloat(v.replace(',','.'))||0)*60);}
 b1.onclick=function(){if(mode==='min'){stop();return;}var sec=duree('Minuterie, en minutes :\nExemple : 5  ou  1:30');if(sec<=0)return;stop();mode='min';fin=Date.now()+sec*1000;aff.style.display='none';horloge.style.display='block';timer=setInterval(function(){if(Date.now()>=fin){stop();bip();}},250);};
 b2.onclick=function(){if(mode==='reb'){stop();aff.style.display='none';return;}var sec=duree('Compte à rebours, en minutes :\nExemple : 5  ou  1:30');if(sec<=0)return;stop();mode='reb';fin=Date.now()+sec*1000;aff.style.display='block';aff.textContent=fmt(sec);timer=setInterval(function(){var r=(fin-Date.now())/1000;aff.textContent=fmt(r);if(r<=0){stop();aff.textContent='00:00';bip();setTimeout(function(){aff.style.display='none';},4000);}},250);};
+})();
+</script><script>
+(function(){
+var nom=document.getElementById('nomNote'); if(!nom) return;
+var zone=document.createElement('div'); zone.id='zoneNomNote';
+nom.parentNode.insertBefore(zone,nom); zone.appendChild(nom);
+var b=document.createElement('button'); b.id='fermerNote'; b.textContent='Fermer'; zone.appendChild(b);
+function maj(){b.style.display=nom.textContent.trim()?'block':'none';}
+new MutationObserver(maj).observe(nom,{childList:true,characterData:true,subtree:true}); maj();
+function fermer(){pages=[{traits:[],texte:'',image:''}];pageActuelle=0;afficherPage();nom.textContent='';}
+b.onclick=function(){
+ var choix=prompt('Fermer la note ?\n1 = Enregistrer puis fermer\n2 = Fermer sans enregistrer','1');
+ if(choix===null)return; choix=choix.trim();
+ if(choix==='2'){fermer();return;}
+ if(choix!=='1')return;
+ var nomSaisi=prompt('Nom de la note :',nom.textContent||'Note');
+ if(nomSaisi===null)return;
+ var nomEnreg=nomSaisi.trim()||'Note';
+ page().texte=document.getElementById('texteClavier').value;
+ var n=lire(); n.unshift({nom:nomEnreg,date:new Date().toLocaleString('fr-FR'),pages});
+ try{localStorage.setItem('notesStylet',JSON.stringify(n));}catch(e){alert('Note trop grande, image trop lourde pour enregistrer.');return;}
+ fermer();
+};
 })();
 </script></body></html>
