@@ -115,7 +115,6 @@ tailleCanvas();afficherPage();
 <input type="file" id="fichierFond" accept="image/*" style="display:none">
 <script>
 document.body.appendChild(document.getElementById('dateHeure'));
-/* defauts a l'ouverture : stylo blanc, trait moyen, fond noir */
 couleur='#ffffff';gomme=false;taille=4;ti=1;
 document.getElementById('taille').textContent='Trait : moyen';
 document.querySelectorAll('.couleur').forEach(function(x){x.classList.toggle('actif',x.dataset.c==='#ffffff')});
@@ -171,10 +170,9 @@ function duree(txt){var v=prompt(txt,'5');if(v===null)return 0;v=v.trim();if(v.i
 b1.onclick=function(){if(mode==='min'){stop();return;}var sec=duree('Minuterie, en minutes :\nExemple : 5  ou  1:30');if(sec<=0)return;stop();mode='min';fin=Date.now()+sec*1000;aff.style.display='none';horloge.style.display='block';timer=setInterval(function(){if(Date.now()>=fin){stop();bip();}},250);};
 b2.onclick=function(){if(mode==='reb'){stop();aff.style.display='none';return;}var sec=duree('Compte à rebours, en minutes :\nExemple : 5  ou  1:30');if(sec<=0)return;stop();mode='reb';fin=Date.now()+sec*1000;aff.style.display='block';aff.textContent=fmt(sec);timer=setInterval(function(){var r=(fin-Date.now())/1000;aff.textContent=fmt(r);if(r<=0){stop();aff.textContent='00:00';bip();setTimeout(function(){aff.style.display='none';},4000);}},250);};
 })();
-</script><script>
 (function(){ /* police et taille des caracteres du clavier */
 var polices=[['Arial','Arial, sans-serif'],['Times','"Times New Roman", serif'],['Courier','"Courier New", monospace'],['Comic','"Comic Sans MS", cursive'],['Verdana','Verdana, sans-serif'],['Georgia','Georgia, serif']];
-var tailles=[14,18,20,24,28,36];
+var tailles=[10,12,14,18,20];
 var bp=document.createElement('button');bp.id='policeTexte';
 var bt=document.createElement('button');bt.id='tailleTexte';
 var clavier=document.getElementById('clavier');
@@ -183,14 +181,31 @@ clavier.parentNode.insertBefore(bp,clavier.nextSibling);
 window.appliquerTexte=function(){
  var p=page(),ta=document.getElementById('texteClavier');
  var pi=(typeof p.police==='number')?p.police:0;
- var ti=(typeof p.tailleTexte==='number')?p.tailleTexte:2;
+ var ti=(typeof p.tailleTexte==='number'&&p.tailleTexte<tailles.length)?p.tailleTexte:4;
  ta.style.fontFamily=polices[pi][1];
  ta.style.fontSize=tailles[ti]+'px';
  bp.textContent='Police : '+polices[pi][0];
  bt.textContent='Texte : '+tailles[ti];
 };
-bp.onclick=function(){var p=page();p.police=((typeof p.police==='number'?p.police:0)+1)%polices.length;appliquerTexte();};
-bt.onclick=function(){var p=page();p.tailleTexte=((typeof p.tailleTexte==='number'?p.tailleTexte:2)+1)%tailles.length;appliquerTexte();};
+var liste=document.createElement('div');liste.id='listePoliceTaille';
+liste.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:10003;display:none;flex-direction:column;gap:4px;background:#08233d;border:1px solid #1877F2;border-radius:10px;padding:6px;max-height:55vh;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.5)';
+document.body.appendChild(liste);liste.addEventListener('click',function(e){e.stopPropagation();});
+function montrerListe(items,actuel,choisir){
+ if(liste.style.display==='flex'&&liste.dataset.quoi===items){liste.style.display='none';return;}
+ liste.dataset.quoi=items;liste.innerHTML='';
+ var valeurs=(items==='police')?polices:tailles;
+ valeurs.forEach(function(v,i){
+  var b=document.createElement('button');
+  b.textContent=(items==='police')?v[0]:('Texte : '+v);
+  if(items==='police')b.style.fontFamily=v[1]; else b.style.fontSize=v+'px';
+  b.style.cssText+=';background:'+(i===actuel?'#ffd60a':'#1877F2')+';color:'+(i===actuel?'#000':'#fff')+';border:0;border-radius:7px;padding:6px 14px;cursor:pointer;text-align:left';
+  b.onclick=function(){choisir(i);liste.style.display='none';appliquerTexte();};
+  liste.appendChild(b);
+ });
+ liste.style.display='flex';
+}
+bp.onclick=function(e){e.stopPropagation();var p=page();montrerListe('police',(typeof p.police==='number'?p.police:0),function(i){page().police=i;});};
+bt.onclick=function(e){e.stopPropagation();var p=page();montrerListe('taille',(typeof p.tailleTexte==='number'&&p.tailleTexte<tailles.length?p.tailleTexte:4),function(i){page().tailleTexte=i;});};
 appliquerTexte();
 })();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
