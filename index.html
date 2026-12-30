@@ -76,7 +76,7 @@ canvas{touch-action:none !important}
 <div id="zone">
 <img id="imageFond" alt=""><canvas id="c"></canvas>
 <textarea id="texteClavier" placeholder=""></textarea>
-<button id="pagePrecedente" aria-label="Page précédente">‹</button><span id="numPage">Page 1</span><button id="pageSuivante" aria-label="Nouvelle page">›</button>
+<button id="pagePrecedente" aria-label="Page précédente">‹</button><span id="numPage">Page 1/1</span><button id="pageSuivante" aria-label="Nouvelle page">›</button>
 <div id="liste"><h2>Mes notes</h2><button onclick="document.getElementById('liste').style.display='none'">Fermer</button><div id="notes"></div></div>
 </div>
 <script>
@@ -88,7 +88,7 @@ function page(){return pages[pageActuelle]}
 function majDate(){const d=new Date();$('dateHeure').innerHTML=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'<br>'+d.toLocaleTimeString('fr-FR')}
 majDate();setInterval(majDate,1000);
 function redessiner(){ctx.clearRect(0,0,canvas.width,canvas.height);document.getElementById('zone').style.background=page().fond||'#111';for(const t of page().traits){ctx.globalCompositeOperation=t.gomme?'destination-out':'source-over';ctx.strokeStyle=t.c;ctx.lineWidth=t.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();t.p.forEach((p,i)=>i?ctx.lineTo(p[0]*canvas.width,p[1]*canvas.height):ctx.moveTo(p[0]*canvas.width,p[1]*canvas.height));ctx.stroke()}ctx.globalCompositeOperation='source-over'}
-function afficherPage(){$('numPage').textContent='Page '+(pageActuelle+1);$('texteClavier').value=page().texte||'';$('pagePrecedente').style.display=pageActuelle>0?'block':'none';if(window.appliquerTexte)appliquerTexte();const img=$('imageFond');if(page().image){img.src=page().image;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}redessiner()}
+function afficherPage(){$('numPage').textContent='Page '+(pageActuelle+1)+'/'+pages.length;$('texteClavier').value=page().texte||'';$('pagePrecedente').style.display=pageActuelle>0?'block':'none';if(window.appliquerTexte)appliquerTexte();const img=$('imageFond');if(page().image){img.src=page().image;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}redessiner()}
 function tailleCanvas(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;redessiner()}
 addEventListener('resize',tailleCanvas);
 function pos(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
@@ -767,7 +767,7 @@ auDoigt("livreSuiv",function(){document.getElementById("livreSuiv").click();});
 auDoigt("livrePrec",function(){document.getElementById("livrePrec").click();});
 /* numero de version visible dans Outils, pour verifier la tablette */
 var box=document.querySelectorAll(".sous")[1];
-var v=document.createElement("span");v.id="versionAppli";v.textContent="Version 38";
+var v=document.createElement("span");v.id="versionAppli";v.textContent="Version 40";
 v.style.cssText="color:#fff;font-size:12px;align-self:center;padding:4px 8px;opacity:.85";
 box.appendChild(v);
 })();
